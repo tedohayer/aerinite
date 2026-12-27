@@ -54,7 +54,7 @@ update-schedule SCHEDULE="prompt":
     systemctl list-timers --no-pager rpm-ostreed-automatic.timer
 
 # Switch release channel: latest (default) or beta (testing)
-switch-channel CHANNEL="prompt":
+update-channel CHANNEL="prompt":
     #!/usr/bin/bash
     set -euo pipefail
     source /usr/lib/ujust/ujust.sh
@@ -72,7 +72,7 @@ switch-channel CHANNEL="prompt":
     fi
     case "$channel" in
         latest | beta) ;;
-        *) echo "Usage: ujust switch-channel [latest|beta]" >&2; exit 1 ;;
+        *) echo "Usage: ujust update-channel [latest|beta]" >&2; exit 1 ;;
     esac
     if [ "$current" = "$image:$channel" ]; then
         echo "Already on $channel"

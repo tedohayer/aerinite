@@ -152,7 +152,7 @@ dnf5 config-manager setopt terra.enabled=0
 # the directory like greetd's own /var/lib/greetd.
 semanage fcontext -a -e /var/lib/greetd /var/lib/noctalia-greeter
 
-# Its launcher entry only starts the shell, which is already running
+# Noctalia's own launcher entry only starts the shell, which is already running
 desktop-file-edit --set-key=NoDisplay --set-value=true \
 	/usr/share/applications/dev.noctalia.Noctalia.desktop
 
