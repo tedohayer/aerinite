@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
 
 env:
-  IMAGE_DESC: "Aerinite: a minimal niri + Noctalia desktop on Universal Blue base-main"
+  IMAGE_DESC: "Aerinite: a minimal niri + Noctalia desktop on Fedora Atomic"
   IMAGE_NAME: "${{ github.event.repository.name || 'aerinite' }}"  # output image name, usually same as repo name
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
   # The beta branch publishes to its own channel: tag "beta" and beta-* build
@@ -113,7 +113,7 @@ jobs:
             exit 0
           fi
 
-          # Rebuild whenever base-main changed at all (not just its kernel), by
+          # Rebuild whenever the base changed at all (not just its kernel), by
           # comparing its digest with the base digest recorded on our latest.
           REPO_NAME="${IMAGE_NAME:-${GITHUB_REPOSITORY#*/}}"
           IMAGE_REF="docker://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${REPO_NAME,,}:${DEFAULT_TAG}"

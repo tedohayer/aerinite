@@ -1,0 +1,13 @@
+# Full codecs and an unrestricted Mesa. Preferred over Fedora's repos (priority
+# 99) so later updates don't swap the restricted builds back in.
+[fedora-multimedia]
+name=negativo17 - Multimedia
+baseurl=https://negativo17.org/repos/multimedia/fedora-$releasever/$basearch/
+enabled=1
+priority=90
+skip_if_unavailable=1
+gpgkey=https://negativo17.org/repos/RPM-GPG-KEY-slaanesh
+gpgcheck=1
+metadata_expire=6h
+type=rpm-md
+repo_gpgcheck=0
