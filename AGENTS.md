@@ -63,12 +63,12 @@ Config belongs in `system_files/`, not in heredocs inside `build.sh`.
 ## Update notifications
 
 - `/usr/libexec/aerinite-update-notify` sends them with `notify-send` (Noctalia shows
-  them). Its `Restart…` button opens Noctalia's session menu, which asks for
+  them). Its `Reboot…` button opens Noctalia's session menu, which asks for
   confirmation; our code never reboots.
 - `staged` mode: `aerinite-update-notify.path` (user unit) watches
   `/run/ostree/staged-deployment` and says "Update ready". No polling.
 - `age` mode: `aerinite-update-age.timer` runs after login and daily, and warns when
-  the booted build is over 30 days old ("Restart to update" if one is staged).
+  the booted build is over 30 days old ("Reboot to update" if one is staged).
 - Both units are enabled `--global`. `ujust toggle-update-notifications`
   (`/usr/share/ublue-os/just/60-custom.just`, which our `justfile` next to it imports)
   masks or unmasks them per user.

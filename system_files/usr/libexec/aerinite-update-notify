@@ -1,9 +1,9 @@
 #!/bin/bash
-# Update notifications. Their Restart… button opens Noctalia's session menu,
+# Update notifications. Their Reboot… button opens Noctalia's session menu,
 # which asks for confirmation itself.
 #   staged: an update was just staged (aerinite-update-notify.path)
 #   age:    the running build is over a month old (aerinite-update-age.timer),
-#           so updates are failing or waiting on a restart
+#           so updates are failing or waiting on a reboot
 set -euo pipefail
 
 MAX_AGE_DAYS=30
@@ -18,7 +18,7 @@ notify() {
 	local icon=$1 action
 	shift
 	action=$(notify-send --app-name=Aerinite --icon="${icon}" "$@")
-	if [ "${action}" = restart ]; then
+	if [ "${action}" = reboot ]; then
 		noctalia msg panel-open session
 	fi
 }
@@ -26,14 +26,14 @@ notify() {
 case "${1:-staged}" in
 staged)
 	[ -n "${staged}" ] || exit 0
-	notify system-software-update --action=restart=Restart… \
-		"Update ready" "Restart to use version ${staged}"
+	notify system-software-update --action=reboot=Reboot… \
+		"Update ready" "Reboot to use version ${staged}"
 	;;
 age)
 	[ "${days}" -gt "${MAX_AGE_DAYS}" ] || exit 0
 	if [ -n "${staged}" ]; then
-		notify system-software-update --action=restart=Restart… \
-			"Restart to update" "You're running a build from ${days} days ago. Restart to use version ${staged}."
+		notify system-software-update --action=reboot=Reboot… \
+			"Reboot to update" "You're running a build from ${days} days ago. Reboot to use version ${staged}."
 	else
 		notify dialog-warning \
 			"Aerinite is out of date" "You're running a build from ${days} days ago. Updates may be failing; check rpm-ostree status."
