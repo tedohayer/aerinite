@@ -112,6 +112,10 @@ input {
     position x=1280 y=0
 }
 
+// Screen layout saved by Monique (the display settings app). Not there until
+// you save one; output blocks in your own config.kdl override it.
+include optional=true "~/.config/niri/monitors.kdl"
+
 // Settings that influence how windows are positioned and sized.
 // Find more information on the wiki:
 // https://niri-wm.github.io/niri/Configuration:-Layout

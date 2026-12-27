@@ -152,6 +152,20 @@ dnf5 config-manager setopt terra.enabled=0
 # the directory like greetd's own /var/lib/greetd.
 semanage fcontext -a -e /var/lib/greetd /var/lib/noctalia-greeter
 
+### Display settings: Monique
+
+# Not packaged for Fedora, so unpack the pinned release from PyPI (pure Python;
+# GTK, libadwaita and PyGObject are already here). Its launcher, desktop entry
+# and icon are in system_files. To update: change the version, URL and checksum.
+MONIQUE_VERSION=1.1.0
+MONIQUE_URL=https://files.pythonhosted.org/packages/ed/45/a8a25bd3f0c54fbc4fd2da9c9d0e2c3d4fcc4fae96cfc78ba330978b6a5c/monique-${MONIQUE_VERSION}-py3-none-any.whl
+MONIQUE_SHA256=a14ba955084b6e340ef4459d45254c0051248cf7d2be4240de0f523a3dde4ee5
+curl --fail --retry 3 -sSLo /tmp/monique.whl "${MONIQUE_URL}"
+echo "${MONIQUE_SHA256}  /tmp/monique.whl" | sha256sum -c -
+python3 -m zipfile -e /tmp/monique.whl /usr/lib/monique
+# /usr is read-only at runtime, so Python can't cache its bytecode there later
+python3 -m compileall -q --invalidation-mode unchecked-hash /usr/lib/monique
+
 ### Branding
 
 # Rebrand os-release (boot menu entries, installer, hostname) as aerinite.
@@ -243,6 +257,11 @@ json.dump(policy, open(p, "w"), indent=4)
 PY
 
 glib-compile-schemas /usr/share/glib-2.0/schemas
+gtk-update-icon-cache -qf /usr/share/icons/hicolor
+
+# Monique starts, and niri accepts the config that includes its layout file
+monique --help > /dev/null
+niri validate -c /etc/niri/config.kdl
 
 # Boot splash: the Aerinite theme reuses the spinner theme's frames;
 # --update=none keeps our watermark.png (from system_files) over Fedora's.

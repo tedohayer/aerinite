@@ -1,0 +1,8 @@
+#!/usr/bin/python3
+# Launcher for Monique, which build.sh unpacks into /usr/lib/monique
+import sys
+
+sys.path.insert(0, "/usr/lib/monique")
+from monique.app import main
+
+sys.exit(main())
