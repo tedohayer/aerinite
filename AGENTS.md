@@ -70,7 +70,7 @@ Config belongs in `system_files/`, not in heredocs inside `build.sh`.
 - `age` mode: `aerinite-update-age.timer` runs after login and daily, and warns when
   the booted build is over 30 days old ("Restart to update" if one is staged).
 - Both units are enabled `--global`. `ujust toggle-update-notifications`
-  (`/usr/share/ublue-os/just/60-custom.just`, which ublue-os-just's justfile imports)
+  (`/usr/share/ublue-os/just/60-custom.just`, which our `justfile` next to it imports)
   masks or unmasks them per user.
 
 ## Testing

@@ -1,0 +1,11 @@
+# Replaces ublue-os-just's justfile, which imports recipes that don't work or
+# don't fit here (NVIDIA images, Broadcom driver, Secure Boot key, DaVinci Resolve).
+set ignore-comments := true
+
+_default:
+    @/usr/bin/ujust --list --list-heading $'Available commands:\n' --list-prefix $' - '
+
+import "/usr/share/ublue-os/just/10-update.just"
+import "/usr/share/ublue-os/just/15-luks.just"
+import "/usr/share/ublue-os/just/20-clean.just"
+import "/usr/share/ublue-os/just/60-custom.just"

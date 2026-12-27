@@ -9,9 +9,10 @@ set -ouex pipefail
 # was retired in December 2026, so we apply them ourselves.
 
 # ujust, TPM unlock helpers, image signature policy and update timers, from
-# ublue's COPR. Enabled just for this install.
+# ublue's COPR. Enabled just for this install. ublue-os-just recommends powerstat
+# for a recipe we leave out (see system_files' justfile).
 dnf5 -y copr enable ublue-os/packages
-dnf5 -y install \
+dnf5 -y install --exclude=powerstat \
 		ublue-os-just \
 		ublue-os-luks \
 		ublue-os-signing \
