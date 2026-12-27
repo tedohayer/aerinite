@@ -1,5 +1,8 @@
 # Aerinite recipes (imported by ../justfile)
 
+# Menu used by the recipes below; load:pos starts the cursor on the current choice
+_menu := "fzf --height=~6 --layout=reverse --no-info --no-separator"
+
 # Turn the update notifications ("Update ready", "out of date") on or off (on by default)
 toggle-update-notifications:
     #!/usr/bin/bash
@@ -23,8 +26,13 @@ update-schedule SCHEDULE="prompt":
     [ -f "$dropin" ] && current=$(sed -n 's/^# schedule: //p' "$dropin")
     schedule={{ SCHEDULE }}
     if [ "$schedule" = prompt ]; then
-        echo "Automatic updates run: ${bold}${current}${normal}"
-        schedule=$(ugum choose daily weekly monthly)
+        echo "Current schedule: ${bold}${current}${normal}"
+        pos=1
+        [ "$current" = weekly ] && pos=2
+        [ "$current" = monthly ] && pos=3
+        schedule=$(printf '%s\n' "daily (default)" weekly monthly |
+            {{ _menu }} --prompt="Schedule: " --bind="load:pos($pos)")
+        schedule=${schedule% (default)}
     fi
     case "$schedule" in
         daily) sudo rm -f "$dropin" ;;
@@ -44,6 +52,35 @@ update-schedule SCHEDULE="prompt":
     sudo systemctl restart rpm-ostreed-automatic.timer
     echo "Automatic updates: $schedule"
     systemctl list-timers --no-pager rpm-ostreed-automatic.timer
+
+# Switch release channel: latest (default) or beta (testing)
+switch-channel CHANNEL="prompt":
+    #!/usr/bin/bash
+    set -euo pipefail
+    source /usr/lib/ujust/ujust.sh
+    image=ostree-image-signed:docker://ghcr.io/tedohayer/aerinite
+    # The first deployment is the one that boots next
+    current=$(rpm-ostree status --json | jq -r '.deployments[0]["container-image-reference"] // "unknown"')
+    channel={{ CHANNEL }}
+    if [ "$channel" = prompt ]; then
+        echo "Current channel: ${bold}${current##*:}${normal}"
+        pos=1
+        [ "${current##*:}" = beta ] && pos=2
+        channel=$(printf '%s\n' "latest (default)" beta |
+            {{ _menu }} --prompt="Channel: " --bind="load:pos($pos)")
+        channel=${channel% (default)}
+    fi
+    case "$channel" in
+        latest | beta) ;;
+        *) echo "Usage: ujust switch-channel [latest|beta]" >&2; exit 1 ;;
+    esac
+    if [ "$current" = "$image:$channel" ]; then
+        echo "Already on $channel"
+        exit 0
+    fi
+    # rebase, unlike bootc switch, also works with layered packages
+    sudo rpm-ostree rebase "$image:$channel"
+    echo "Reboot to use $channel"
 
 # The recipes below are copied from ublue-os-just's 00-default.just
 

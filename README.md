@@ -75,6 +75,7 @@ Updates download in the background, are checked against Aerinite's signing key a
 - `ujust update-schedule`: update daily, weekly or monthly
 - `ujust toggle-updates`: turn automatic updates on or off
 - `ujust toggle-update-notifications`: turn the "Update ready" notifications on or off
+- `ujust switch-channel`: switch between `latest` and `beta`
 - `ujust update-firmware`: update device firmware
 
 ### Versions and tags
