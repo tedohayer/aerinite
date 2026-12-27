@@ -2,12 +2,113 @@
 
 set -ouex pipefail
 
+### Universal Blue layer
+
+# The base is Fedora's base-atomic: Fedora Atomic with no desktop. Universal
+# Blue's base-main was this plus the packages and settings in this section; it
+# was retired in December 2026, so we apply them ourselves.
+
+# ujust, TPM unlock helpers, image signature policy and update timers, from
+# ublue's COPRs (staging has only oversteer-udev). Enabled just for this install.
+dnf5 -y copr enable ublue-os/packages
+dnf5 -y copr enable ublue-os/staging
+dnf5 -y install \
+		oversteer-udev \
+		ublue-os-just \
+		ublue-os-luks \
+		ublue-os-signing \
+		ublue-os-update-services
+dnf5 -y copr remove ublue-os/staging
+dnf5 -y copr remove ublue-os/packages
+
+# ublue-os-signing ships its policy.json in /usr/etc, which ostree reserves
+mv /usr/etc/containers/policy.json /etc/containers/policy.json
+rm -rf /usr/etc
+
+# Codecs: Fedora's ffmpeg, Mesa and VA-API drivers leave out patented formats
+# (H.264, H.265...), so replace them with negativo17's builds. A missing
+# package must fail the build, not quietly ship without codecs.
+install -Dm644 /ctx/system_files/etc/yum.repos.d/negativo17-fedora-multimedia.repo \
+		/etc/yum.repos.d/negativo17-fedora-multimedia.repo
+dnf5 -y distro-sync --repo=fedora-multimedia \
+		intel-gmmlib \
+		intel-mediasdk \
+		libheif \
+		libva \
+		libva-intel-media-driver \
+		mesa-dri-drivers \
+		mesa-filesystem \
+		mesa-libEGL \
+		mesa-libGL \
+		mesa-libgbm \
+		mesa-vulkan-drivers
+dnf5 -y install --allowerasing \
+		ffmpeg \
+		ffmpeg-libs \
+		intel-vaapi-driver \
+		libavcodec \
+		libfdk-aac \
+		libva-utils \
+		pipewire-libs-extra
+
+# The rest of base-main's additions
+dnf5 -y install \
+		alsa-firmware \
+		apr \
+		apr-util \
+		distrobox \
+		ffmpegthumbnailer \
+		flatpak-spawn \
+		fuse \
+		fzf \
+		google-noto-sans-balinese-fonts \
+		google-noto-sans-cjk-fonts \
+		google-noto-sans-egyptian-hieroglyphs-fonts \
+		google-noto-sans-javanese-fonts \
+		google-noto-sans-sundanese-fonts \
+		grub2-tools-extra \
+		htop \
+		libcamera-gstreamer \
+		libcamera-tools \
+		libimobiledevice-utils \
+		libratbag-ratbagd \
+		lshw \
+		net-tools \
+		nvtop \
+		openrgb-udev-rules \
+		openssl \
+		pam-u2f \
+		pam_yubico \
+		pamu2fcfg \
+		powerstat \
+		smartmontools \
+		solaar-udev \
+		squashfs-tools \
+		symlinks \
+		tcpdump \
+		tmux \
+		traceroute \
+		vim \
+		xhost \
+		xorg-x11-xauth \
+		yubikey-manager
+
+# Flathub instead of Fedora's Flatpak remote and third-party repo prompts
+# (system_files replaces flatpak-add-fedora-repos.service with one that adds it)
+dnf5 -y remove fedora-flathub-remote fedora-third-party fedora-workstation-repositories
+
+# Download updates in the background and stage them for the next reboot
+cp /usr/share/ublue-os/update-services/etc/rpm-ostreed.conf /etc/rpm-ostreed.conf
+systemctl enable rpm-ostreed-automatic.timer flatpak-system-update.timer
+systemctl --global enable flatpak-user-update.timer
+
+# Let sudo find Homebrew's programs, for anyone who installs it
+sed -Ei 's|^(Defaults\s+secure_path = .*)|\1:/home/linuxbrew/.linuxbrew/bin|' /etc/sudoers
+visudo -c
+
 ### Install packages
 
-# The base is Universal Blue's base-main: Fedora Atomic with no desktop, plus
-# ublue's codecs (negativo17 fedora-multimedia), kernel, udev rules and ujust.
-
-# Desktop session essentials that base-main doesn't ship
+# Desktop session essentials that the base doesn't ship
 dnf5 -y install \
 		alacritty \
 		bluez \
@@ -75,14 +176,14 @@ semanage fcontext -a -e /var/lib/greetd /var/lib/noctalia-greeter
 
 # Rebrand os-release (boot menu entries, installer, hostname) as aerinite.
 # ID stays "fedora" so dnf, the bootloader tooling and anything checking for
-# Fedora keep working; AERINITE_VERSION is passed in by CI. base-main's
+# Fedora keep working; AERINITE_VERSION is passed in by CI. the base's
 # OSTREE_VERSION is its own build, so replace it with ours.
 VERSION="${AERINITE_VERSION:-local}"
 sed -i \
     -e "s|^NAME=.*|NAME=\"Aerinite\"|" \
     -e "s|^OSTREE_VERSION=.*|OSTREE_VERSION='${VERSION}'|" \
     -e "s|^PRETTY_NAME=.*|PRETTY_NAME=\"Aerinite ${VERSION}\"|" \
-    -e "s|^VERSION=.*|VERSION=\"${VERSION} (Fedora $(rpm -E %fedora) / Universal Blue base-main)\"|" \
+    -e "s|^VERSION=.*|VERSION=\"${VERSION} (Fedora $(rpm -E %fedora) Atomic)\"|" \
     -e "s|^VARIANT_ID=.*|VARIANT_ID=aerinite|" \
     -e "s|^DEFAULT_HOSTNAME=.*|DEFAULT_HOSTNAME=\"aerinite\"|" \
     -e "s|^HOME_URL=.*|HOME_URL=\"https://github.com/tedohayer/aerinite\"|" \
@@ -172,10 +273,10 @@ systemctl --global enable aerinite-update-notify.path aerinite-update-age.timer
 systemctl enable greetd.service
 systemctl disable getty@tty1.service
 
-# Rebuild the initramfs so the boot splash theme is in it (base-main's
+# Rebuild the initramfs so the boot splash theme is in it (the base's
 # initramfs carries the default theme). Same invocation as Bluefin.
 # dracut copies os-release into the initramfs, so build it from a copy without
-# the per-build versions (ours and base-main's): otherwise its ~240 MB change
+# the per-build versions (ours and the base's): otherwise its ~240 MB change
 # every build and every update downloads them again.
 KVER="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | tail -1)"
 export DRACUT_NO_XATTR=1

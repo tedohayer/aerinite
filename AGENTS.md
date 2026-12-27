@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Aerinite is a bootc image: Universal Blue `base-main` + niri + Noctalia, published
+Aerinite is a bootc image: Fedora `base-atomic` + niri + Noctalia, published
 as `ghcr.io/tedohayer/aerinite`. It's beta and built to be a minimalist OS. The goal is a stable platform with
 minimal changes, not a growing feature set.
 
@@ -12,6 +12,7 @@ minimal changes, not a growing feature set.
   existing workflow to get a nicer default.
 - **It's Fedora, not a distro.** `ID` stays `fedora`; prefer upstream Fedora/ublue
   packages over COPRs, and COPRs over building things ourselves.
+- **Codecs come from negativo17**, never mixed with RPM Fusion: the two conflict.
 - **Finished, not growing.** Don't propose new features or tweaks unprompted. Fixes,
   upkeep and removals are welcome; additions need a reason.
 - Write "Aerinite" in prose; identifiers, paths and image names stay lowercase.
@@ -43,7 +44,7 @@ Config belongs in `system_files/`, not in heredocs inside `build.sh`.
 ## CI
 
 - `build.yml` runs on push to `main` or `beta`, daily, and on manual dispatch. The
-  daily run rebuilds `main` only if the `base-main` digest changed (always on Sunday);
+  daily run rebuilds `main` only if the `base-atomic` digest changed (always on Sunday);
   other branches build only on push or dispatch. A `beta` push whose base isn't
   published yet skips the build with a notice. Builds rechunk, push the
   build tag, sign it with `SIGNING_SECRET` (missing key fails the build), then move
@@ -69,7 +70,7 @@ Config belongs in `system_files/`, not in heredocs inside `build.sh`.
 - `age` mode: `aerinite-update-age.timer` runs after login and daily, and warns when
   the booted build is over 30 days old ("Restart to update" if one is staged).
 - Both units are enabled `--global`. `ujust toggle-update-notifications`
-  (`/usr/share/ublue-os/just/60-custom.just`, which base-main's justfile imports)
+  (`/usr/share/ublue-os/just/60-custom.just`, which ublue-os-just's justfile imports)
   masks or unmasks them per user.
 
 ## Testing

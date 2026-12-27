@@ -1,4 +1,4 @@
-# Aerinite recipes (base-main's justfile imports this file if it exists)
+# Aerinite recipes (ublue-os-just's justfile imports this file if it exists)
 
 # Turn the update notifications ("Update ready", "out of date") on or off (on by default)
 toggle-update-notifications:

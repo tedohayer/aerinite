@@ -2,7 +2,7 @@
   <img src="assets/aerinite-lockup.svg" alt="Aerinite" width="420">
 </p>
 
-A minimal [bootc](https://github.com/bootc-dev/bootc) desktop image: the [niri](https://github.com/YaLTeR/niri) scrollable-tiling compositor with [Noctalia](https://github.com/noctalia-dev/noctalia) as the shell, built on Universal Blue's [`base-main`](https://github.com/ublue-os/main) (Fedora Atomic with no desktop, plus ublue's codecs, kernel, udev rules and `ujust`).
+A minimal [bootc](https://github.com/bootc-dev/bootc) desktop image: the [niri](https://github.com/YaLTeR/niri) scrollable-tiling compositor with [Noctalia](https://github.com/noctalia-dev/noctalia) as the shell, built on Fedora's `base-atomic` (Fedora Atomic with no desktop) with codecs and [Universal Blue](https://universal-blue.org)'s `ujust`.
 
 ![Aerinite: niri with the Noctalia bar, Alacritty running fastfetch, and Godot](assets/screenshot.png)
 
@@ -19,9 +19,8 @@ niri is a scrollable-tiling compositor. Windows sit in columns on an endless hor
 Aerinite aims to be unopinionated: it ships sensible defaults, everything can be overridden, and it avoids changes that break existing workflows wherever possible. The goal is a stable platform with minimal changes.
 
 This isn't a new distro. It's just Fedora Atomic, where the whole system ships as
-one read-only image. [Universal Blue](https://universal-blue.org) builds on that
-image to add codecs and hardware support. Aerinite is a thin layer on top of
-Universal Blue. Like other Universal Blue images, it stays out of your way:
+one read-only image. Aerinite is a thin layer on top of it, with codecs, hardware
+support and update tools set up the way Universal Blue does. It stays out of your way:
 
 - **Updates happen in the background.** New images are built automatically and downloaded quietly, then take effect on your next reboot. Each update is a complete, signed image applied in one step. If something goes wrong, the previous version is still in the boot menu.
 - **Apps live in containers.** Desktop apps are Flatpaks from Flathub, and development tools run in Distrobox containers, so the base system stays small and untouched.
@@ -32,12 +31,12 @@ Universal Blue. Like other Universal Blue images, it stays out of your way:
 - **Login**: [Noctalia Greeter](https://github.com/noctalia-dev/noctalia-greeter), with niri preselected
 - **Secrets**: [oo7](https://github.com/linux-credentials/oo7)
 - **Shell**: zsh and fish are preinstalled alongside bash
-- **Containers**: podman (+ compose); distrobox comes with base-main
+- **Containers**: podman (+ compose), distrobox
 - **Flatpaks**: Firefox, GNOME Text Editor and the [Bazaar](https://github.com/kolunmi/bazaar) app store, installed on first boot (uninstalling one opts out)
 - **Hardware**: fingerprint for sudo, password prompts and the lock screen (not login), brightnessctl, playerctl, power-profiles-daemon
 - **Fonts**: Cascadia, JetBrains Mono, Google Noto
 
-Codecs come from base-main (negativo17 fedora-multimedia). The rpm Firefox and niri's recommended extras (waybar, swaylock, fuzzel) are not installed.
+Codecs come from negativo17 fedora-multimedia. The rpm Firefox and niri's recommended extras (waybar, swaylock, fuzzel) are not installed.
 
 ## Install
 
