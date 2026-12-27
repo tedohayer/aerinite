@@ -73,6 +73,9 @@ dnf5 -y install \
 # (system_files replaces flatpak-add-fedora-repos.service with one that adds it)
 dnf5 -y remove fedora-flathub-remote fedora-third-party fedora-workstation-repositories
 
+# Firefox ships as a Flatpak (see flatpak/preinstall.d), so drop the base's RPM
+dnf5 -y remove firefox firefox-langpacks
+
 # Download updates in the background and stage them for the next reboot
 cp /usr/share/ublue-os/update-services/etc/rpm-ostreed.conf /etc/rpm-ostreed.conf
 systemctl enable rpm-ostreed-automatic.timer flatpak-system-update.timer
@@ -275,6 +278,12 @@ if grep -E '^(OSTREE_VERSION|IMAGE_VERSION)=' /tmp/initrd-release; then
 	exit 1
 fi
 grep -q '^IMAGE_VERSION=' /usr/lib/os-release
+
+# Firefox ships only as a Flatpak (see the removal above)
+if rpm -qa --qf '%{NAME}\n' | grep -x firefox; then
+	echo "the Firefox RPM is installed" >&2
+	exit 1
+fi
 
 # niri's recommends stay out (see the niri install above)
 if rpm -qa --qf '%{NAME}\n' | grep -Ex 'waybar|swaylock|fuzzel'; then
