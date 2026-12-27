@@ -9,16 +9,13 @@ set -ouex pipefail
 # was retired in December 2026, so we apply them ourselves.
 
 # ujust, TPM unlock helpers, image signature policy and update timers, from
-# ublue's COPRs (staging has only oversteer-udev). Enabled just for this install.
+# ublue's COPR. Enabled just for this install.
 dnf5 -y copr enable ublue-os/packages
-dnf5 -y copr enable ublue-os/staging
 dnf5 -y install \
-		oversteer-udev \
 		ublue-os-just \
 		ublue-os-luks \
 		ublue-os-signing \
 		ublue-os-update-services
-dnf5 -y copr remove ublue-os/staging
 dnf5 -y copr remove ublue-os/packages
 
 # ublue-os-signing ships its policy.json in /usr/etc, which ostree reserves
@@ -48,50 +45,29 @@ dnf5 -y install --allowerasing \
 		intel-vaapi-driver \
 		libavcodec \
 		libfdk-aac \
-		libva-utils \
 		pipewire-libs-extra
 
-# The rest of base-main's additions
+# The parts of base-main's other additions that we keep
 dnf5 -y install \
-		alsa-firmware \
-		apr \
-		apr-util \
 		distrobox \
 		ffmpegthumbnailer \
 		flatpak-spawn \
 		fuse \
 		fzf \
 		google-noto-sans-balinese-fonts \
-		google-noto-sans-cjk-fonts \
 		google-noto-sans-egyptian-hieroglyphs-fonts \
 		google-noto-sans-javanese-fonts \
 		google-noto-sans-sundanese-fonts \
-		grub2-tools-extra \
-		htop \
 		libcamera-gstreamer \
-		libcamera-tools \
 		libimobiledevice-utils \
-		libratbag-ratbagd \
-		lshw \
-		net-tools \
-		nvtop \
-		openrgb-udev-rules \
 		openssl \
 		pam-u2f \
 		pam_yubico \
 		pamu2fcfg \
-		powerstat \
-		smartmontools \
-		solaar-udev \
-		squashfs-tools \
-		symlinks \
-		tcpdump \
 		tmux \
-		traceroute \
 		vim \
 		xhost \
-		xorg-x11-xauth \
-		yubikey-manager
+		xorg-x11-xauth
 
 # Flathub instead of Fedora's Flatpak remote and third-party repo prompts
 # (system_files replaces flatpak-add-fedora-repos.service with one that adds it)
